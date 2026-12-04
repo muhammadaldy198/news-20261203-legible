@@ -274,6 +274,38 @@ def hero_india(d, x, y, w, h, c):
 
 HERO = {"hero_kyiv": hero_kyiv, "hero_climate": hero_climate, "hero_india": hero_india}
 
+# time, label, story number — Thursday 3 Dec 2026 in UTC, left to right
+TIMELINE = [
+    ("01:59", "Riyadh debris hits tower", 4),
+    ("MORNING", "Kyiv mall strike kills 5", 1),
+    ("177–65", "India lower-house vote", 3),
+    ("15:00", "Huang at the Senate", 16),
+    ("20:14", "Europa Clipper flyby", 14),
+]
+
+def timeline_band(d, mx, my, mh):
+    """Clean UTC timeline replacing the cramped world-map pin band."""
+    d.rounded_rectangle([mx, my, W-mx, my+mh], 8, fill=NAVY)
+    d.text((mx+14, my+7), "THURSDAY", font=font(SANS_B, 13), fill=GOLD)
+    d.text((mx+14, my+23), "IN UTC →", font=font(SANS_B, 13), fill=(255, 255, 255))
+    d.text((mx+14, my+43), "● = story no.", font=font(SANS_B, 9), fill=(170, 188, 212))
+    d.line([mx+126, my+8, mx+126, my+mh-8], fill=(52, 84, 124), width=1)
+    area_x, area_w = mx+134, W-mx-(mx+134)
+    step = area_w/len(TIMELINE)
+    centres = [area_x+step*(i+0.5) for i in range(len(TIMELINE))]
+    line_y = my+30
+    d.line([centres[0], line_y, centres[-1]+14, line_y], fill=(52, 84, 124), width=3)
+    d.polygon([(centres[-1]+14, line_y-5), (centres[-1]+14, line_y+5),
+               (centres[-1]+24, line_y)], fill=(52, 84, 124))
+    for cx, (when, label, story_no) in zip(centres, TIMELINE):
+        d.text((cx, my+5), when, font=font(SANS_B, 16), fill=GOLD, anchor="ma")
+        d.ellipse([cx-10, line_y-10, cx+10, line_y+10], fill=ORANGE,
+                  outline=(255, 255, 255), width=1)
+        d.text((cx, line_y), str(story_no), font=font(SANS_B, 9),
+               fill=(255, 255, 255), anchor="mm")
+        lf = fit(d, label, SANS_B, 11, step-8)
+        d.text((cx, my+43), label, font=lf, fill=(235, 240, 248), anchor="ma")
+
 def main():
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
@@ -350,36 +382,10 @@ def main():
         ty = y+chh-38
         for line in wrap(d, f"{body} · {src}", font(SANS, 11), cw5-16, 3):
             d.text((x+8, ty), line, font=font(SANS, 11), fill=(52, 58, 66)); ty += 12
-    # map band with pins 1-13 + legend
+    # UTC timeline band (replaces the cramped map-pin band)
     my = cy0 + 2*chh + gap + 6
     mh = 60
-    d.rounded_rectangle([mx, my, W-mx, my+mh], 8, fill=NAVY)
-    map_x, map_w = mx+10, 500
-    continents = [
-        [(0.03,0.32),(0.10,0.16),(0.22,0.14),(0.29,0.26),(0.27,0.42),(0.20,0.50),(0.13,0.44),(0.05,0.46)],
-        [(0.20,0.56),(0.28,0.54),(0.33,0.68),(0.29,0.90),(0.24,0.92),(0.21,0.72)],
-        [(0.45,0.30),(0.50,0.16),(0.58,0.18),(0.57,0.32),(0.50,0.38),(0.45,0.38)],
-        [(0.46,0.44),(0.56,0.40),(0.62,0.52),(0.58,0.80),(0.52,0.88),(0.47,0.64)],
-        [(0.58,0.20),(0.72,0.12),(0.88,0.16),(0.92,0.34),(0.84,0.48),(0.76,0.42),
-         (0.72,0.58),(0.66,0.50),(0.62,0.62),(0.60,0.44),(0.56,0.32)],
-        [(0.82,0.66),(0.93,0.64),(0.95,0.82),(0.86,0.88),(0.81,0.78)],
-    ]
-    for land in continents:
-        d.polygon([(map_x+fx*map_w, my+4+fy*(mh-8)) for fx, fy in land],
-                  fill=(52, 84, 124))
-    for i, story in enumerate(DRAWN):
-        fx, fy = story[8]
-        px, py = map_x+fx*map_w, my+4+fy*(mh-8)
-        d.ellipse([px-8, py-8, px+8, py+8], fill=ORANGE, outline=(255, 255, 255), width=1)
-        d.text((px, py), str(i+1), font=font(SANS_B, 9), fill=(255, 255, 255), anchor="mm")
-    lx = map_x+map_w+18
-    d.text((lx, my+5), "MAP PINS 1–13 = DRAWN STORIES", font=font(SANS_B, 10), fill=GOLD)
-    for i, name in enumerate(LEGEND):
-        col, row = i % 5, i//5
-        tx, ty = lx+col*92, my+20+row*13
-        d.ellipse([tx, ty+1, tx+11, ty+12], fill=ORANGE)
-        d.text((tx+5.5, ty+6.5), str(i+1), font=font(SANS_B, 8), fill=(255, 255, 255), anchor="mm")
-        d.text((tx+14, ty), name, font=font(SANS_B, 10), fill=(235, 240, 248))
+    timeline_band(d, mx, my, mh)
     # briefs 4 x 8
     by = my+mh+6
     footer_h = 44
