@@ -17,9 +17,10 @@ A single 1024×1024 news image covering **45 stories, all dated Thursday
   $50,800 and the strongest El Niño since 1950.
 - **32 briefs** with bold place name, source and status on every item.
 - A **numbers strip** (5 dead, +2.05°C, 850, 3,915, 181,000, $50,800) with
-  superscript story numbers, a **world map with pins 1–13** and a name
-  legend, and a two-line orange **date check**: stories from other dates
-  were excluded.
+  superscript story numbers, a **Thursday-in-UTC timeline** (01:59 Riyadh
+  debris, morning Kyiv strike, India vote 177–65, 15:00 Huang at the
+  Senate, 20:14 Europa Clipper flyby; node = story number), and a two-line
+  orange **date check**: stories from other dates were excluded.
 
 Status key: CONFIRMED = verified · OFFICIAL = authority statement ·
 REPORTED = attributed reporting · CLAIM = unverified claim.
@@ -28,6 +29,7 @@ REPORTED = attributed reporting · CLAIM = unverified claim.
 
 ```bash
 python3 build.py   # renders entry.png (1024x1024) with Pillow
+python3 main.py    # copies entry.png to $MAKEFUN_OUTPUT_DIR (default /output)
 ```
 
 All illustration is drawn in code in `build.py`; no downloaded images.
